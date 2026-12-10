@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="kk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UniversalConcept</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--tx:#161a2b;--mu:#6b7189;--bd:#e3e6f0;--ac:#6d4aff;--ac2:#22b8ef;--ok:#17a66b;--bad:#e5484d}
+[data-t=dark]{--bg:#0e1222;--card:#171c32;--tx:#eceffa;--mu:#9aa2c0;--bd:#262d4a}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,Segoe UI,sans-serif;background:var(--bg);color:var(--tx)}
+header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:12px;padding:10px 16px;flex-wrap:wrap}
+.logo{font-weight:800;font-size:18px;background:linear-gradient(90deg,var(--ac),var(--ac2));-webkit-background-clip:text;color:transparent}
+nav{display:flex;gap:4px;overflow-x:auto;overflow-y:hidden;flex:1;padding:6px 4px;margin:-6px -4px}nav button{white-space:nowrap;transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}nav button:hover{transform:translateY(-3px);box-shadow:0 6px 14px rgba(0,0,0,.3)}
+button,select,input,textarea{font:inherit;color:var(--tx)}
+button{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:7px 12px;cursor:pointer;transition:.15s}
+button:hover{border-color:var(--ac)}button.on,button.p{background:var(--ac);color:var(--on,#fff);border-color:var(--ac)}.hint{margin:0 0 12px}
+input,select,textarea{background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:7px 10px;max-width:100%}
+main{max-width:1050px;margin:0 auto;padding:20px 16px 90px}
+.g{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.c{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:16px;box-shadow:0 4px 18px rgba(30,30,80,.06)}
+.c.h:hover{transform:translateY(-3px);border-color:var(--ac)}.c.h{transition:.2s;cursor:pointer}
+h2,h3{margin:.2em 0 .5em}.mu{color:var(--mu)}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}
+table{width:100%;border-collapse:collapse}td,th{padding:6px;border-bottom:1px solid var(--bd);text-align:left}
+.bar{height:14px;border-radius:7px;background:linear-gradient(90deg,var(--ac),var(--ac2))}.tr{background:var(--bd);border-radius:7px;overflow:hidden}
+.ai{white-space:pre-wrap;background:var(--bg);border-radius:12px;padding:12px;margin-top:10px;border-left:3px solid var(--ac)}
+.sk{height:14px;border-radius:7px;background:linear-gradient(90deg,var(--bd),var(--card),var(--bd));background-size:200%;animation:sk 1s infinite}@keyframes sk{to{background-position:-200%}}
+.hi{color:var(--bad)}.md{color:#d49a00}.lo{color:var(--ok)}
+#toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:8px 16px;border-radius:20px;opacity:0;transition:.3s;pointer-events:none;z-index:99}#toast.s{opacity:1}
+#fab{position:fixed;right:20px;bottom:20px;width:58px;height:58px;border-radius:50%;border:0;color:#fff;font-weight:800;background:linear-gradient(135deg,var(--ac),var(--ac2));box-shadow:0 0 0 0 rgba(109,74,255,.5);animation:fl 3s ease-in-out infinite,pu 2.5s infinite;z-index:9}
+#fab:hover{scale:1.1}@keyframes fl{50%{translate:0 -6px}}@keyframes pu{to{box-shadow:0 0 0 22px rgba(109,74,255,0)}}
+#chat{position:fixed;right:20px;bottom:90px;width:min(380px,calc(100vw - 24px));height:min(520px,70vh);display:none;flex-direction:column;z-index:9;padding:0;overflow:hidden}
+#chat.o{display:flex;animation:op .25s}@keyframes op{from{opacity:0;transform:translateY(20px) scale(.95)}}
+#msgs{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+.m{max-width:85%;padding:8px 12px;border-radius:14px;white-space:pre-wrap;animation:op .2s}.m.u{align-self:flex-end;background:var(--ac);color:var(--on,#fff)}.m.b{background:var(--bg)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+/* Анимации для UTO */
+@keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+.uto-step { animation: fadeUp 0.5s ease forwards; opacity: 0; }
+.uto-step:nth-child(1) { animation-delay: 0.1s; }
+.uto-step:nth-child(2) { animation-delay: 0.2s; }
+.uto-step:nth-child(3) { animation-delay: 0.3s; }
+.uto-step:nth-child(4) { animation-delay: 0.4s; }
+.uto-step:nth-child(5) { animation-delay: 0.5s; }
+.uto-btn { display: inline-block; background: linear-gradient(90deg, var(--ac), var(--ac2)); color: #fff; padding: 12px 24px; border-radius: 12px; text-decoration: none; font-weight: bold; margin-top: 15px; transition: transform 0.2s, box-shadow 0.2s; }
+.uto-btn:hover { transform: translateY(-3px); box-shadow: 0 10px 20px rgba(109,74,255,0.3); }
+</style></head><body>
+<header><span class="logo">UniversalConcept</span><nav id="nav"></nav><select id="lg"><option value="kk">KZ</option><option value="ru">RU</option><option value="en">EN</option></select><select id="ths" title="Theme"></select></header>
+<main id="main"></main><div id="toast"></div>
+<button id="fab" aria-label="UC Chat">UC</button>
+<div id="chat" class="c"><div class="row" style="padding:10px 14px;border-bottom:1px solid var(--bd);margin:0"><b class="logo">UniversalConcept AI</b><span style="flex:1"></span><button id="clr">Тазалау</button></div>
+<div id="msgs"></div><div class="row" style="padding:10px;margin:0"><input id="ci" placeholder="Сұрақ қойыңыз…" style="flex:1"><button class="p" id="cs">➤</button></div></div>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let S=JSON.parse(localStorage.getItem('uc')||'null')||{theme:'light',log:[],ubt:{name:'',subs:[{n:'Математика',s:20,m:40},{n:'Қазақстан тарихы',s:12,m:20},{n:'Физика',s:15,m:40},{n:'Оқу сауаттылығы',s:8,m:10}],done:{}},fin:{bal:0,ops:[],goal:{n:'',t:0}},time:{wake:'07:00',sleep:'23:00',ss:'08:30',se:'14:30',tasks:[],day:0},en:{lvl:'A2',err:{},ok:0,tot:0,q:null,extra:[]},car:{tags:[],subs:[],subj:'',fmt:''},chat:[]};
+const save=(m)=>{localStorage.setItem('uc',JSON.stringify(S));if(m)toast(m)};
+function toast(t){const e=$('#toast');e.textContent=t;e.className='s';setTimeout(()=>e.className='',1600)}
+const API_BASE='';
+S.lang=S.lang||'kk';S.ielts=S.ielts||{};S.th=S.th||0;
+const HU=[['Күлгін',262],['Көк',215],['Теңіз',190],['Жасыл',150],['Орман',130],['Лайм',85],['Сары',45],['Қызғылт сары',25],['Қызыл',5],['Раушан',335],['Мәуе',295],['Графит',220],['Құм',38],['Мұз',200]],MD=['Жарық','Түн','Жұмсақ','Қара контраст'],TH=[];
+HU.forEach(([n,h])=>MD.forEach((m,i)=>TH.push([n+' · '+m,i,h])));
+function setTh(i){S.th=i;const m=TH[i][1],h=TH[i][2],H=(a,l)=>`hsl(${h},${a}%,${l}%)`,V=[[H(30,97),'#fff',H(30,12),H(10,40),H(20,88),H(75,52),`hsl(${h+40},85%,50%)`,'#fff'],[H(35,9),H(30,14),H(30,94),H(15,65),H(25,22),H(80,68),`hsl(${h+40},85%,65%)`,'#000'],[H(25,90),H(25,94),H(25,22),H(12,38),H(18,80),H(50,40),`hsl(${h+30},45%,40%)`,'#fff'],['#000',H(20,8),'#fff','#ccc',H(30,45),H(100,68),`hsl(${h+40},100%,70%)`,'#000']][m];['bg','card','tx','mu','bd','ac','ac2','on'].forEach((k,j)=>document.documentElement.style.setProperty('--'+k,V[j]));save()}
+$('#ths').innerHTML=TH.map((t,i)=>`<option value=${i}>${t[0]}</option>`).join('');$('#ths').value=S.th;$('#ths').onchange=e=>setTh(+e.target.value);setTh(S.th);
+const LN=()=>({kk:'Kazakh',ru:'Russian',en:'English'})[S.lang],D={};
+`Басты бет|Главная|Home
+ҰБТ|ЕНТ|UNT
+Қаржы|Финансы|Finance
+Уақыт|Время|Time
+Ағылшын|Английский|English
+Кәсіби бағдар|Профориентация|Career guide
+UTO|UTO|UTO
+UniversalConcept — оқуға, қаржыға, уақытқа, ағылшынға және мамандық таңдауға арналған бес ақылды көмекші.|UniversalConcept — пять умных помощников для учёбы, финансов, времени, английского и выбора профессии.|UniversalConcept — five smart assistants for study, money, time, English and careers.
+Бөлімді ашыңыз, деректі енгізіңіз, нәтиже мен ✨ Gemini кеңесін алыңыз.|Откройте раздел, введите данные и получите результат и совет ✨ Gemini.|Open a section, enter your data and get results plus ✨ Gemini advice.
+Пән, балл және максимумды енгізіңіз → «Қайта есептеу» → жоспар мен диаграмма шығады.|Введите предмет, балл и максимум → «Пересчитать» → появятся план и диаграмма.|Enter subject, score and maximum → «Recalculate» → plan and chart appear.
+Операция қосыңыз: кіріс не шығыс, сома, санат. Баланс автоматты есептеледі.|Добавьте операцию: доход или расход, сумма, категория. Баланс считается сам.|Add a transaction: income or expense, amount, category. Balance is automatic.
+Ояну/ұйқы/мектеп уақытын, сосын тапсырма қосыңыз — кесте өзі құрылады.|Укажите подъём, сон, школу, затем добавьте задачи — расписание построится само.|Set wake, sleep and school times, then add tasks — the schedule builds itself.
+Деңгейді таңдап, сұраққа жауап беріңіз. Қателер тақырыбы жиірек қайталанады.|Выберите уровень и отвечайте. Темы с ошибками будут попадаться чаще.|Pick a level and answer. Topics you miss appear more often.
+Төрт бөлімді тапсырыңыз: әр бөлімнің band-ы мен жалпы IELTS бағасы есептеледі.|Пройдите все 4 раздела: считаются band каждого раздела и общий балл IELTS.|Complete all 4 sections: each band and the overall IELTS score are calculated.
+Қызығушылықтарыңызды белгілеңіз — мамандықтар сәйкестік пайызымен сұрыпталады.|Отметьте интересы — профессии отсортируются по проценту совпадения.|Tick your interests — professions are ranked by match percentage.
+ҰБТ көмекшісі|Помощник ЕНТ|UNT assistant
+Қаржылық көмекші|Финансовый помощник|Finance assistant
+Уақытты басқару|Тайм-менеджмент|Time management
+Ағылшын тілі|Английский язык|English language
+Нәтижелер талдауы және 7 күндік жоспар|Анализ результатов и план на 7 дней|Results analysis and 7-day plan
+Кіріс-шығыс және үнемдеу|Доходы, расходы и экономия|Income, spending and saving
+Күн мен апта кестесі|Расписание дня и недели|Daily and weekly schedule
+A1–C2 бейімделгіш тесттер|Адаптивные тесты A1–C2|Adaptive A1–C2 tests
+Мамандық сәйкестігі|Совпадение с профессиями|Profession match
+Ашу|Открыть|Open
+Белсенділік|Активность|Activity
+ҰБТ орташа|ЕНТ средний|UNT average
+Операциялар|Операции|Transactions
+Тапсырмалар|Задачи|Tasks
+Ағылшын дәлдігі|Точность английского|English accuracy
+Соңғы әрекеттер|Последние действия|Recent actions
+Ұсыныстар|Рекомендации|Recommendations
+Деректерді тазалау|Очистить данные|Clear data
+Әзірге бос|Пока пусто|Empty so far
+🎓 ҰБТ көмекшісі|🎓 Помощник ЕНТ|🎓 UNT assistant
+💰 Қаржылық көмекші|💰 Финансовый помощник|💰 Finance assistant
+⏰ Уақытты басқару|⏰ Тайм-менеджмент|⏰ Time management
+🌍 Ағылшын тілі көмекшісі|🌍 Помощник по английскому|🌍 English assistant
+🧭 Кәсіби бағдар көмекшісі|🧭 Помощник по профориентации|🧭 Career guide
++ Пән|+ Предмет|+ Subject
+Қайта есептеу|Пересчитать|Recalculate
+✨ Gemini талдауы|✨ Анализ Gemini|✨ Gemini analysis
+Қосу|Добавить|Add
+Келесі|Далее|Next
+✨ Түсіндір|✨ Объясни|✨ Explain
+Тазалау|Очистить|Clear
+🔄 Қайта құру|🔄 Перестроить|🔄 Rebuild
+Орташа нәтиже|Средний результат|Average result
+Ең әлсіз|Самый слабый|Weakest
+Ең күшті|Самый сильный|Strongest
+Жоспар орындалуы|Выполнение плана|Plan progress
+Диаграмма|Диаграмма|Chart
+7 күндік жоспар|План на 7 дней|7-day plan
+Кіріс|Доход|Income
+Шығыс|Расход|Expense
+Баланс|Баланс|Balance
+Жинақ|Накопления|Savings
+Тарих|История|History
+Мақсат|Цель|Goal
+Операция қосу|Добавить операцию|Add transaction
+Қызығушылықтар|Интересы|Interests
+Мектеп|Школа|School
+Ояну|Подъём|Wake up
+Ұйқы|Сон|Sleep
+Пән|Предмет|Subject
+Балл|Балл|Score
+Максимум|Максимум|Max
+Күн|День|Day
+Тақырып|Тема|Topic
+Тапсырма|Задание|Task
+Жоғары|Высокий|High
+Орташа|Средний|Medium
+Төмен|Низкий|Low
+Қателер тақырыбы|Темы ошибок|Error topics
+Прогресс|Прогресс|Progress
+Сәлем! Қазақша, орысша немесе ағылшынша сұраңыз.|Привет! Спрашивайте на казахском, русском или английском.|Hi! Ask in Kazakh, Russian or English.
+Аты-жөні|Имя|Name
+Атауы|Название|Title
+Сома|Сумма|Amount
+Сұрақ қойыңыз…|Задайте вопрос…|Ask a question…
+UTO — Ұлттық тестілеу орталығы|UTO — Национальный центр тестирования|UTO — National Testing Center
+ҰБТ, IELTS және басқа да халықаралық емтихандарға тіркелуге арналған ресми портал. Төмендегі қадамдарды орындап, сайтқа өтіңіз.|Официальный портал для регистрации на ЕНТ, IELTS и другие международные экзамены. Выполните шаги ниже и перейдите на сайт.|The official portal for registration for UNT, IELTS and other international exams. Follow the steps below and go to the website.
+Тіркелу (Регистрация)|Регистрация|Registration
+Сайтқа кіріп, жеке кабинет ашыңыз. Бұл үшін ЖСН (ИИН) және телефон нөмірі қажет болады.|Зайдите на сайт и откройте личный кабинет. Для этого понадобятся ИИН и номер телефона.|Go to the website and open a personal account. You will need an IIN and a phone number.
+Өтініш беру|Подача заявки|Submit an application
+Қалаңызды, мектебіңізді және тапсыратын пәндеріңізді (профильдік пәндер) таңдаңыз.|Выберите город, школу и предметы, которые будете сдавать (профильные предметы).|Choose your city, school and the subjects you will take (profile subjects).
+Төлем жасау|Оплата|Payment
+ҰБТ-ға қатысу үшін тіркелу ақысын төлеңіз. Төлемнен кейін өтінішіңіз бекітіледі.|Оплатите регистрационный взнос за участие в ЕНТ. После оплаты ваша заявка будет подтверждена.|Pay the registration fee for the UNT. After payment, your application will be confirmed.
+Рұқсат қағазы|Пропуск|Admission ticket
+Емтихан күні мен орнын біліп, рұқсат қағазын (допуск) жеке кабинеттен жүктеп алыңыз.|Узнайте дату и место экзамена, скачайте пропуск (допуск) из личного кабинета.|Find out the exam date and location, download the admission ticket from your personal account.
+Емтихан тапсыру|Сдача экзамена|Take the exam
+Белгіленген күні, өзіңізбен бірге жеке куәлікті (ID) алып, тестілеу пунктіне барыңыз.|В назначенный день возьмите с собой удостоверение личности (ID) и придите в пункт тестирования.|On the appointed day, take your ID with you and go to the testing center.
+Дайынсыз ба?|Готовы?|Ready?
+Ресми сайтқа өтіп, тіркелуді бастаңыз немесе өз нәтижелеріңізді тексеріңіз.|Перейдите на официальный сайт, чтобы начать регистрацию или проверить свои результаты.|Go to the official website to start registration or check your results.
+UTO сайтына өту ➔|Перейти на сайт UTO ➔|Go to UTO website ➔`.split('\n').forEach(l=>{const[a,b,c]=l.split('|');D[a]=[b,c]});
+const HINT={dash:'Бөлімді ашыңыз, деректі енгізіңіз, нәтиже мен ✨ Gemini кеңесін алыңыз.',ubt:'Пән, балл және максимумды енгізіңіз → «Қайта есептеу» → жоспар мен диаграмма шығады.',fin:'Операция қосыңыз: кіріс не шығыс, сома, санат. Баланс автоматты есептеледі.',time:'Ояну/ұйқы/мектеп уақытын, сосын тапсырма қосыңыз — кесте өзі құрылады.',en:'Деңгейді таңдап, сұраққа жауап беріңіз. Қателер тақырыбы жиірек қайталанады.',ielts:'Төрт бөлімді тапсырыңыз: әр бөлімнің band-ы мен жалпы IELTS бағасы есептеледі.',car:'Қызығушылықтарыңызды белгілеңіз — мамандықтар сәйкестік пайызымен сұрыпталады.'};
+const tx=(o)=>{const t=o.trim(),d=D[t];return S.lang=='kk'||!d?o:o.replace(t,d[S.lang=='ru'?0:1])};
+function fix(){const h=$('#main h2');if(h&&HINT[cur]&&!(h.nextElementSibling&&h.nextElementSibling.classList.contains('hint')))h.insertAdjacentHTML('afterend','<p class="hint mu">'+HINT[cur]+'</p>');
+ const w=document.createTreeWalker(document.body,4);let n;while(n=w.nextNode()){if(/SCRIPT|STYLE|TEXTAREA/.test(n.parentNode.nodeName))continue;if(n._o==null)n._o=n.nodeValue;const v=tx(n._o);if(v!==n.nodeValue)n.nodeValue=v}
+ document.querySelectorAll('[placeholder]').forEach(e=>{if(e._p==null)e._p=e.placeholder;e.placeholder=tx(e._p)})}
+const mo=new MutationObserver(()=>{mo.disconnect();fix();obs()});function obs(){mo.observe(document.body,{childList:true,subtree:true})}
+function note(t){S.log.unshift(new Date().toLocaleTimeString('kk')+' — '+t);S.log=S.log.slice(0,6);save()}
+async function ai(prompt,box,history){box.innerHTML='<div class="sk"></div><br><div class="sk" style="width:70%"></div>';
+ try{const r=await fetch(API_BASE+'/api/ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:prompt.replace(/Қазақ тілінде|in Kazakh/g,'')+'\n\nReply in '+LN()+'.',history})});const d=await r.json();if(!r.ok)throw Error(d.error);box.textContent=d.text;return d.text}
+ catch(e){box.textContent='⚠ '+(e.message||'Желі қатесі');box.classList.add('hi')}}
+const P={};
+const AIB=(id,prompt)=>{P[id]=prompt;return `<button class="p" onclick="runAI('${id}')">✨ Gemini талдауы</button><div class="ai" id="${id}" style="display:none"></div>`};
+function runAI(id){const b=$('#'+id);b.style.display='block';b.classList.remove('hi');ai(P[id],b)}
+const tabs=[['dash','Басты бет'],['ubt','ҰБТ'],['fin','Қаржы'],['time','Уақыт'],['en','Ағылшын'],['ielts','IELTS'],['uto','UTO'],['car','Кәсіби бағдар']];let cur='dash';
+function go(t){cur=t;$('#nav').innerHTML=tabs.map(x=>`<button class="${x[0]==t?'on':''}" onclick="go('${x[0]}')">${x[1]}</button>`).join('');$('#main').innerHTML='';R[t]()}
+const R={};
+// ---------- DASH
+R.dash=()=>{const cards=[['ubt','🎓','ҰБТ көмекшісі','Нәтижелер талдауы және 7 күндік жоспар'],['fin','💰','Қаржылық көмекші','Кіріс-шығыс және үнемдеу'],['time','⏰','Уақытты басқару','Күн мен апта кестесі'],['en','🌍','Ағылшын тілі','A1–C2 бейімделгіш тесттер'],['uto','🏛️','UTO','Ұлттық тестілеу орталығы'],['car','🧭','Кәсіби бағдар','Мамандық сәйкестігі']];
+ const u=S.ubt,sc=u.subs.map(s=>s.s/s.m),avg=sc.length?Math.round(sc.reduce((a,b)=>a+b,0)/sc.length*100):0,inc=S.fin.ops.filter(o=>o.t=='in').reduce((a,o)=>a+o.a,0);
+ $('#main').innerHTML=`<h2>Сәлем${u.name?', '+esc(u.name):''}! 👋</h2><p class="mu">UniversalConcept — оқуға, қаржыға, уақытқа, ағылшынға және мамандық таңдауға арналған бес ақылды көмекші.</p>
+ <div class="g">${cards.map(c=>`<div class="c h" onclick="go('${c[0]}')"><div style="font-size:30px">${c[1]}</div><h3>${c[2]}</h3><p class="mu">${c[3]}</p><button>Ашу</button></div>`).join('')}</div>
+ <h3 style="margin-top:22px">Белсенділік</h3><div class="g"><div class="c"><b>ҰБТ орташа</b><h2>${avg}%</h2></div><div class="c"><b>Операциялар</b><h2>${S.fin.ops.length}</h2></div><div class="c"><b>Тапсырмалар</b><h2>${S.time.tasks.length}</h2></div><div class="c"><b>Ағылшын дәлдігі</b><h2>${S.en.tot?Math.round(S.en.ok/S.en.tot*100):0}%</h2></div></div>
+ <div class="g" style="margin-top:14px"><div class="c"><h3>Соңғы әрекеттер</h3>${S.log.map(l=>`<div class="mu">${esc(l)}</div>`).join('')||'<span class="mu">Әзірге бос</span>'}</div>
+ <div class="c"><h3>Ұсыныстар</h3><div>${rec().map(r=>'• '+r).join('<br>')}</div><br><button class="hi" onclick="if(confirm('Барлық деректі жою керек пе?')){localStorage.removeItem('uc');location.reload()}">Деректерді тазалау</button></div></div>`};
+function rec(){const r=[],w=weak();if(w)r.push(`ҰБТ: «${esc(w.n)}» пәніне көбірек уақыт бөліңіз.`);const e=Object.entries(S.en.err).sort((a,b)=>b[1]-a[1])[0];if(e)r.push(`Ағылшын: «${e[0]}» тақырыбын қайталаңыз.`);if(!S.time.tasks.length)r.push('Уақыт: бүгінгі тапсырмаларды қосыңыз.');return r.length?r:['Деректерді енгізіп, жеке ұсыныс алыңыз.']}
+const weak=()=>[...S.ubt.subs].filter(s=>s.m>0).sort((a,b)=>a.s/a.m-b.s/b.m)[0];
+// ---------- UBT
+const TOP={'Математика':['Алгебра','Геометрия','Функциялар','Есептер'],'Қазақстан тарихы':['Ежелгі дәуір','Хандық дәуір','ХХ ғасыр','Тәуелсіздік'],'Физика':['Механика','Электр','Оптика','Термодинамика'],'Оқу сауаттылығы':['Мәтін талдау','Дәйексөз','Тұжырым','Лексика']};
+function plan(){const subs=[...S.ubt.subs].filter(s=>s.m>0).sort((a,b)=>a.s/a.m-b.s/b.m);if(!subs.length)return[];
+ return Array.from({length:7},(_,i)=>{const s=subs[i%Math.min(subs.length,i<4?subs.length:2)],p=s.s/s.m,t=(TOP[s.n]||['Негізгі тақырыптар','Қайталау','Тест','Қателермен жұмыс']);
+ return{d:i+1,sub:s.n,topic:t[(i>>1)%t.length],task:p<.5?'Теорияны оқып, 15 есеп шығару':p<.75?'10 тест + қатемен жұмыс':'Күрделі есептер мен уақытпен тест',min:p<.5?90:p<.75?60:40,pr:p<.5?'Жоғары':p<.75?'Орташа':'Төмен',id:i+'-'+s.n}})}
+R.ubt=()=>{const u=S.ubt,v=u.subs.filter(s=>s.m>0),sc=v.map(s=>s.s/s.m),avg=sc.length?sc.reduce((a,b)=>a+b,0)/sc.length*100:0,ws=weak(),st=[...v].sort((a,b)=>b.s/b.m-a.s/a.m)[0],pl=plan(),dn=pl.filter(p=>u.done[p.id]).length;
+ $('#main').innerHTML=`<h2>🎓 ҰБТ көмекшісі</h2><div class="c"><div class="row"><input id="un" placeholder="Аты-жөні" value="${esc(u.name)}">
+ </div><table><tr><th>Пән</th><th>Балл</th><th>Максимум</th><th></th></tr>${u.subs.map((s,i)=>`<tr><td>${s.fix?`<b>${L(UBT_SUBJ.find(x=>x[0]==s.n))}</b>`:ubtSel(s.n,i)}</td><td><input type=number min=0 max=${s.m} style="width:80px" value="${s.s}" onchange="S.ubt.subs[${i}].s=+this.value"></td><td>${s.m}</td><td></td></tr>`).join('')}</table>
+ <button class="p" onclick="ubtCalc()">Қайта есептеу</button></div>
+ ${v.length?`<div class="g" style="margin-top:14px"><div class="c"><b>Орташа нәтиже</b><h2>${avg.toFixed(1)}%</h2></div><div class="c"><b>Ең әлсіз</b><h3 class="hi">${esc(ws.n)} (${Math.round(ws.s/ws.m*100)}%)</h3></div><div class="c"><b>Ең күшті</b><h3 class="lo">${esc(st.n)} (${Math.round(st.s/st.m*100)}%)</h3></div><div class="c"><b>Жоспар орындалуы</b><h2>${dn}/7</h2></div></div>
+ ${uniBlock(u)}
+ <div class="c" style="margin-top:14px"><h3>7 күндік жоспар</h3><table><tr><th>Күн</th><th>Пән</th><th>Тақырып</th><th>Тапсырма</th><th>Мин</th><th>Приоритет</th><th>✔</th></tr>${pl.map(p=>`<tr><td>${p.d}</td><td>${esc(p.sub)}</td><td>${p.topic}</td><td>${p.task}</td><td>${p.min}</td><td class="${p.pr=='Жоғары'?'hi':p.pr=='Орташа'?'md':'lo'}">${p.pr}</td><td><input type=checkbox ${u.done[p.id]?'checked':''} onchange="S.ubt.done['${p.id}']=this.checked;save();R.ubt()"></td></tr>`).join('')}</table></div>
+ <div class="c" style="margin-top:14px">${AIB('ua','Мен ҰБТ-ға дайындалып жатырмын. Нәтижелерім: '+v.map(s=>s.n+' '+s.s+'/'+s.m).join(', ')+'. Ең әлсізі: '+ws.n+'. Қазақ тілінде себептерін түсіндір және нақты кеңес бер.')}</div>`:''}`};
+// ---------- UNI (ЕНТ: куда поступить с вашим баллом)
+function uniBlock(u){const tot=u.subs.reduce((a,x)=>a+(+x.s||0),0),mx=u.subs.reduce((a,x)=>a+(+x.m||0),0),prof=u.subs.filter(x=>!x.fix).map(x=>x.n);
+ return `<div class="c" style="margin-top:14px"><h3>${L(['Жалпы балл','Общий балл','Total score'])}: ${tot} / ${mx}</h3><div class="tr"><div class="bar" style="width:${Math.min(100,Math.round(tot/mx*100))}%"></div></div>
+ <h3 style="margin-top:14px">${L(['Қай жерге түсуге болады','Куда можно поступить','Where you can apply'])}</h3>
+ <p class="mu">${L(['Проходной балл вуза введите из официального сайта. Значения по умолчанию не заданы.','Проходной балл введите с официального сайта вуза. По умолчанию значения не заданы.','Enter passing scores from each university website. No defaults are set.'])}</p>${uniList(tot,prof)}</div>`}
+function uniList(tot,prof){S.uni=S.uni||{};
+ const rows=UNI.map(x=>{const mn=S.uni[x.n],has=mn!==undefined&&mn!==null&&mn!=='',hits=x.s.filter(q=>prof.includes(q)),lack=has?+mn-tot:0;return {x,mn,has,hits,lack}})
+  .sort((a,b)=>(b.has&&b.lack<=0)-(a.has&&a.lack<=0)||b.hits.length-a.hits.length||a.lack-b.lack);
+ return rows.map(r=>`<div class="c" style="margin-bottom:10px"><div class="row" style="justify-content:space-between"><b>${esc(r.x.n)}</b><span class="${!r.has?'mu':r.lack<=0?'lo':'hi'}">${!r.has?L(['Балл көрсетілмеген','Проходной балл не указан','Passing score not set']):r.lack<=0?L(['Сіз түсе аласыз','Вы можете поступить','You can apply']):L(['Жетпейді: ','Не хватает: ','Short by: '])+r.lack}</span></div>
+ <div class="row"><span class="mu">${L(r.x.city)} · ${L(r.x.f)}</span></div>
+ <div class="row"><span class="mu">${L(['Профильные предметы','Профильные предметы','Profile subjects'])}: ${r.hits.length?r.hits.map(subjName).join(', '):'—'}</span>
+ <label class="mu">${L(['Проходной балл','Проходной балл','Passing score'])}: <input type=number min=0 max=140 style="width:90px" value="${r.has?r.mn:''}" onchange="uniSet('${esc(r.x.n)}',this.value)"></label></div></div>`).join('')}
+function uniSet(n,v){S.uni=S.uni||{};if(v==='')delete S.uni[n];else S.uni[n]=+v;save('Сақталды ✔');R.ubt()}
+function migUBT(){const U=S.ubt;if(U.v2)return;const old=U.subs||[],MAND=[['Математикалық сауаттылық',10],['Оқу сауаттылығы',10],['Қазақстан тарихы',20]];
+ const M=MAND.map(([n,m])=>{const f=old.find(x=>x.n==n);return{n,s:Math.min(f?f.s||0:0,m),m,fix:1}});
+ const P=old.filter(x=>!MAND.some(q=>q[0]==x.n)&&UBT_SUBJ.slice(3).some(u=>u[0]==x.n)).map(x=>({n:x.n,s:Math.min(x.s||0,50),m:50}));
+ const d=['Математика','Физика'];const pr=[0,1].map(i=>P[i]||{n:d[i],s:0,m:50});
+ U.subs=[...M,...pr];U.v2=1;U.done={};save()}
+function ubtAdd(){const used=S.ubt.subs.map(x=>x.n);const nx=UBT_SUBJ.find(u=>!used.includes(u[0]))||UBT_SUBJ[0];S.ubt.subs.push({n:nx[0],s:0,m:20});R.ubt()}
+function ubtCalc(){S.ubt.name=$('#un').value;if(S.ubt.subs.some(s=>s.s<0||s.m<=0||s.s>s.m||!s.n.trim()))return toast('⚠ Мәндерді тексеріңіз: балл 0…максимум');S.ubt.done={};note('ҰБТ есептелді');save('Сақталды ✔');R.ubt()}
+// ---------- FIN
+const CAT=['Тамақ','Көлік','Ойын-сауық','Оқу','Киім','Басқа'];
+R.fin=()=>{const f=S.fin,inc=f.ops.filter(o=>o.t=='in').reduce((a,o)=>a+o.a,0),ex=f.ops.filter(o=>o.t=='out').reduce((a,o)=>a+o.a,0),bal=f.bal+inc-ex,by=CAT.map(c=>f.ops.filter(o=>o.t=='out'&&o.c==c).reduce((a,o)=>a+o.a,0)),mx=Math.max(...by,1),sv=Math.max(0,inc-ex),g=f.goal;
+ $('#main').innerHTML=`<h2>💰 Қаржылық көмекші</h2><div class="g"><div class="c"><b>Бастапқы баланс</b><br><input type=number id="fb" value="${f.bal}" onchange="S.fin.bal=+this.value;save();R.fin()"></div><div class="c"><b>Кіріс</b><h2 class="lo">${inc} ₸</h2></div><div class="c"><b>Шығыс</b><h2 class="hi">${ex} ₸</h2></div><div class="c"><b>Баланс</b><h2>${bal} ₸</h2></div><div class="c"><b>Жинақ</b><h2>${sv} ₸</h2></div><div class="c"><b>Шығыс үлесі</b><h2>${inc?Math.round(ex/inc*100):0}%</h2></div></div>
+ <div class="c" style="margin-top:14px"><h3>Операция қосу</h3><div class="row"><select id="ft"><option value="in">Кіріс</option><option value="out">Шығыс</option></select><input id="fn" placeholder="Атауы"><input id="fa" type=number min=1 placeholder="Сома" style="width:110px"><select id="fc">${CAT.map(c=>`<option>${c}</option>`).join('')}</select><input id="fd" type=date value="${new Date().toISOString().slice(0,10)}"><button class="p" onclick="finAdd()">Қосу</button></div></div>
+ <div class="g" style="margin-top:14px"><div class="c"><h3>Санаттар бойынша шығыс</h3>${CAT.map((c,i)=>`<div class="row"><span style="width:100px">${c}</span><div class="tr" style="flex:1"><div class="bar" style="width:${by[i]/mx*100}%"></div></div><span>${by[i]}</span></div>`).join('')}</div>
+ <div class="c"><h3>Мақсат</h3><div class="row"><input placeholder="Мақсат" value="${esc(g.n)}" onchange="S.fin.goal.n=this.value;save()"><input type=number placeholder="Сома" value="${g.t||''}" style="width:110px" onchange="S.fin.goal.t=+this.value;save();R.fin()"></div>${g.t?`<div class="tr"><div class="bar" style="width:${Math.min(100,sv/g.t*100)}%"></div></div><span class="mu">${sv} / ${g.t} ₸ (${Math.min(100,Math.round(sv/g.t*100))}%)</span>`:''}</div></div>
+ <div class="c" style="margin-top:14px"><h3>Тарих</h3><table>${f.ops.map((o,i)=>`<tr><td>${o.d}</td><td>${esc(o.n)}</td><td>${o.c}</td><td class="${o.t=='in'?'lo':'hi'}">${o.t=='in'?'+':'−'}${o.a}</td><td><button onclick="S.fin.ops.splice(${i},1);save('Жойылды');R.fin()">✕</button></td></tr>`).join('')||'<tr><td class="mu">Операция жоқ</td></tr>'}</table></div>
+ <div class="c" style="margin-top:14px">${AIB('fa2','Мен оқушымын. Кіріс: '+inc+', шығыс: '+ex+', санаттар: '+CAT.map((c,i)=>c+' '+by[i]).join(', ')+'. Қазақ тілінде менің жұмсау әдеттерімді талда және үнемдеудің қарапайым жолдарын ұсын. Инвестиция кеңесін берме.')}</div>`};
+function finAdd(){const a=+$('#fa').value,n=$('#fn').value.trim();if(!n||!(a>0))return toast('⚠ Атауы мен соманы дұрыс енгізіңіз');S.fin.ops.unshift({t:$('#ft').value,n,a,c:$('#fc').value,d:$('#fd').value});note('Операция: '+n);save('Сақталды ✔');R.fin()}
+// ---------- TIME
+const m2=t=>{const[a,b]=t.split(':');return+a*60+ +b},h2=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'),DN=()=>DNS[S.lang]||DNS.kk,DNS={kk:['Дс','Сс','Ср','Бс','Жм','Сн','Жк'],ru:['Пн','Вт','Ср','Чт','Пт','Сб','Вс'],en:['Mo','Tu','We','Th','Fr','Sa','Su']};
+function sched(day){const T=S.time,ts=T.tasks.filter(t=>t.day==day&&!t.done).sort((a,b)=>b.pr-a.pr),out=[];let c=day<5?m2(T.se):m2(T.wake)+30;const end=m2(T.sleep)-30;if(day<5)out.push({a:m2(T.ss),b:m2(T.se),n:'🏫 Мектеп',fixed:1});
+ for(const t of ts){if(c+t.min>end){out.push({n:t.n,over:1,min:t.min});continue}out.push({a:c,b:c+t.min,n:t.n,pr:t.pr});c+=t.min;if(c+10<=end){out.push({a:c,b:c+10,n:'☕ Демалыс',rest:1});c+=10}}return out}
+R.time=()=>{const T=S.time,s=sched(T.day),free=(m2(T.sleep)-m2(T.wake))-(T.day<5?m2(T.se)-m2(T.ss):0),used=T.tasks.filter(t=>t.day==T.day&&!t.done).reduce((a,t)=>a+t.min,0),ld=Math.min(100,Math.round(used/Math.max(free,1)*100));
+ $('#main').innerHTML=`<h2>⏰ Уақытты басқару</h2><div class="c"><div class="row">Ояну <input type=time value="${T.wake}" onchange="S.time.wake=this.value;save();R.time()"> Ұйқы <input type=time value="${T.sleep}" onchange="S.time.sleep=this.value;save();R.time()"> Мектеп <input type=time value="${T.ss}" onchange="S.time.ss=this.value;save();R.time()">–<input type=time value="${T.se}" onchange="S.time.se=this.value;save();R.time()"></div>
+ <div class="row"><input id="tn" placeholder="Тапсырма"><input id="tm" type=number min=5 value=45 style="width:80px"> мин<select id="tp"><option value=3>Жоғары</option><option value=2 selected>Орташа</option><option value=1>Төмен</option></select><select id="td">${DN().map((d,i)=>`<option value=${i} ${i==T.day?'selected':''}>${d}</option>`).join('')}</select><button class="p" onclick="tAdd()">Қосу</button></div></div>
+ <div class="row" style="margin-top:12px">${DN().map((d,i)=>`<button class="${i==T.day?'on':''}" onclick="S.time.day=${i};R.time()">${d} (${T.tasks.filter(t=>t.day==i).length})</button>`).join('')}</div>
+ <div class="g"><div class="c"><h3>${DN()[T.day]}</h3>${s.map(x=>x.over?`<div class="hi">⚠ Сыймады: ${esc(x.n)} (${x.min} мин)</div>`:`<div class="row" style="${x.fixed||x.rest?'opacity:.6':''}"><b>${h2(x.a)}–${h2(x.b)}</b> ${esc(x.n)}</div>`).join('')||'<span class="mu">Бос</span>'}<button onclick="R.time();toast('Кесте қайта құрылды')">🔄 Қайта құру</button></div>
+ <div class="c"><h3>Жүктеме: ${ld}%</h3><div class="tr"><div class="bar" style="width:${ld}%;${ld>85?'background:var(--bad)':''}"></div></div><h3 style="margin-top:14px">Тапсырмалар</h3>${T.tasks.map((t,i)=>t.day==T.day?`<div class="row"><input type=checkbox ${t.done?'checked':''} onchange="S.time.tasks[${i}].done=this.checked;save();R.time()"><span style="${t.done?'text-decoration:line-through':''}">${esc(t.n)} · ${t.min} мин</span><button onclick="S.time.tasks.splice(${i},1);save();R.time()">✕</button></div>`:'').join('')}</div></div>
+ <div class="c" style="margin-top:14px">${AIB('ta','Менің күнім: '+s.filter(x=>!x.rest).map(x=>x.n+(x.a!=null?' '+h2(x.a)+'-'+h2(x.b):' (сыймады)')).join('; ')+'. Қазақ тілінде кестені оңтайландыруға 3-4 кеңес бер.')}</div>`};
+function tAdd(){const n=$('#tn').value.trim(),min=+$('#tm').value;if(!n||!(min>=5))return toast('⚠ Тапсырма мен уақытты тексеріңіз');S.time.tasks.push({n,min,pr:+$('#tp').value,day:+$('#td').value,done:false});note('Тапсырма: '+n);save('Сақталды ✔');R.time()}
+// ---------- EN
+const QB=[['Grammar','She ___ to school every day.',['go','goes','going'],1,'A1'],['Grammar','I ___ a book when he called.',['read','was reading','am reading'],1,'A2'],['Grammar','If I ___ rich, I would travel.',['am','were','will be'],1,'B1'],['Grammar','By next year she ___ graduated.',['will have','has','had'],0,'B2'],['Vocabulary','Synonym of "big":',['tiny','large','quiet'],1,'A1'],['Vocabulary','"Reluctant" means:',['eager','unwilling','tired'],1,'B2'],['Vocabulary','"Ubiquitous" means:',['rare','everywhere','ancient'],1,'C1'],['Reading','"Tom opened the umbrella because it was raining." Why did Tom open it?',['It was sunny','It was raining','He was cold'],1,'A2'],['Writing','Choose the correct sentence:',['He don\'t like tea.','He doesn\'t like tea.','He not like tea.'],1,'A1'],['Writing','Choose the formal word:',['gonna','intend to','wanna'],1,'B1'],['Listening','Which word sounds like "write"?',['right','wrote','white'],0,'A2'],['Grammar','Hardly ___ arrived when it started to rain.',['had she','she had','has she'],0,'C2']];
+const LV=['A1','A2','B1','B2','C1','C2'];
+function nextQ(){const e=S.en,li=LV.indexOf(e.lvl);let p=QB.filter(q=>Math.abs(LV.indexOf(q[4])-li)<=1);if(!p.length)p=QB;const w=p.map(q=>1+(e.err[q[0]]||0)*2);let r=Math.random()*w.reduce((a,b)=>a+b,0),i=0;while((r-=w[i])>0)i++;e.q=p[i]}
+R.en=()=>{const e=S.en;if(!e.q)nextQ();const q=e.q,er=Object.entries(e.err).sort((a,b)=>b[1]-a[1]);
+ $('#main').innerHTML=`<h2>🌍 Ағылшын тілі көмекшісі</h2><div class="row">${LV.map(l=>`<button class="${l==e.lvl?'on':''}" onclick="S.en.lvl='${l}';nextQ();save();R.en()">${l}</button>`).join('')}</div>
+ <div class="g"><div class="c"><span class="mu">${q[0]} · ${q[4]}</span><h3>${esc(q[1])}</h3><div id="eo">${q[2].map((o,i)=>`<div class="row"><button style="width:100%;text-align:left" onclick="enAns(${i})">${esc(o)}</button></div>`).join('')}</div><div id="er"></div></div>
+ <div class="c"><h3>Прогресс</h3><h2>${e.tot?Math.round(e.ok/e.tot*100):0}%</h2><span class="mu">${e.ok}/${e.tot} дұрыс</span><h3 style="margin-top:12px">Қателер тақырыбы</h3>${er.map(([k,v])=>`<div class="row"><span style="width:100px">${k}</span><div class="tr" style="flex:1"><div class="bar" style="width:${Math.min(100,v*20)}%"></div></div>${v}</div>`).join('')||'<span class="mu">Қате жоқ</span>'}<p class="mu">Көп қате жіберілген тақырып жиі түседі.</p></div></div>
+ <div class="c" style="margin-top:14px"><button class="p" onclick="enGen()">✨ Gemini: жаңа жаттығу жасау</button><div class="ai" id="eg" style="display:none"></div></div>`};
+function enAns(i){const e=S.en,q=e.q,ok=i==q[3];e.tot++;if(ok)e.ok++;else e.err[q[0]]=(e.err[q[0]]||0)+1;save();note('Ағылшын: '+(ok?'дұрыс':'қате'));
+ $('#eo').innerHTML=q[2].map((o,j)=>`<div class="${j==q[3]?'lo':j==i?'hi':''}">${j==q[3]?'✔':j==i?'✘':'•'} ${esc(o)}</div>`).join('');
+ $('#er').innerHTML=`<div class="ai" id="ee">${ok?'✔ Дұрыс!':'✘ Қате. Дұрыс жауап: '+esc(q[2][q[3]])}</div><div class="row"><button class="p" onclick="nextQ();R.en()">Келесі</button>${ok?'':'<button onclick="enExp()">✨ Түсіндір</button>'}</div>`}
+function enExp(){const q=S.en.q;ai('Түсіндір қазақ тілінде, неге "'+q[2][q[3]]+'" дұрыс: "'+q[1]+'" ('+q[0]+', '+q[4]+')',$('#ee'))}
+function enGen(){const b=$('#eg'),w=Object.entries(S.en.err).sort((a,c)=>c[1]-a[1])[0];b.style.display='block';b.classList.remove('hi');ai(`Create 5 new English exercises, level ${S.en.lvl}, focused on "${w?w[0]:'Grammar'}". Give answers at the end with short explanations in Kazakh.`,b)}
+// ---------- IELTS
+async function aiq(p){const r=await fetch(API_BASE+'/api/ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:p})}),d=await r.json();if(!r.ok)throw Error(d.error);return d.text}
+const RT=[[39,9],[37,8.5],[35,8],[33,7.5],[30,7],[27,6.5],[23,6],[19,5.5],[15,5],[13,4.5],[10,4],[8,3.5],[6,3],[4,2.5],[0,2]],LT=[[39,9],[37,8.5],[35,8],[32,7.5],[30,7],[26,6.5],[23,6],[18,5.5],[16,5],[13,4.5],[11,4],[8,3.5],[6,3],[4,2.5],[0,2]],bnd=(t,r)=>t.find(x=>r>=x[0])[1],r2=x=>Math.round(x*2)/2;
+const IQ={r:{txt:'City planners in many countries are turning unused rooftops into gardens. These gardens cool buildings in summer, absorb rainwater and give residents a place to grow vegetables. However, they are expensive to build because roofs must first be strengthened and waterproofed. Despite the cost, studies suggest that energy savings can repay the investment within about ten years.',q:[['What is one benefit of rooftop gardens in summer?',['They warm buildings','They cool buildings','They block rain'],1],['Why are they expensive?',['Seeds are rare','Roofs need strengthening and waterproofing','Water is costly'],1],['How long may repayment take?',['About ten years','About two years','About fifty years'],0],['TRUE / FALSE / NOT GIVEN: Rooftop gardens can provide vegetables.',['True','False','Not given'],0],['TRUE / FALSE / NOT GIVEN: Rooftop gardens are banned in some countries.',['True','False','Not given'],2]]},
+l:{txt:"Good morning, this is the library. The building opens at nine o'clock on weekdays and at ten on Saturdays. It is closed on Sundays. Students can borrow up to six books for three weeks. To join, bring your student card and a passport photo. The membership fee is fifteen dollars.",q:[['Weekday opening time?',['9:00','8:00','10:00'],0],['Saturday opening time?',['9:00','11:00','10:00'],2],['Sunday?',['Closed','Open','Half day'],0],['Maximum books?',['Four','Eight','Six'],2],['Membership fee?',['$50','$15','$5'],1]]}};
+const IW='Some people think schools should teach practical life skills instead of only academic subjects. Discuss both views and give your opinion.',IS='Describe a place you like to visit. You should say: where it is, how often you go there, what you do there, and explain why you like it.';let isk='l';
+R.ielts=()=>{const I=S.ielts,K=['l','r','w','s'],N={l:'Listening',r:'Reading',w:'Writing',s:'Speaking'},ov=K.every(k=>I[k]!=null)?r2(K.reduce((a,k)=>a+I[k],0)/4):null;
+ $('#main').innerHTML=`<h2>🎧 IELTS</h2><div class="g">${K.map(k=>`<div class="c"><b>${N[k]}</b><h2>${I[k]!=null?I[k].toFixed(1):'—'}</h2></div>`).join('')}<div class="c"><b>Overall</b><h2>${ov!=null?ov.toFixed(1):'—'}</h2></div></div><div class="row" style="margin-top:12px">${K.map(k=>`<button class="${k==isk?'on':''}" onclick="isk='${k}';R.ielts()">${N[k]}</button>`).join('')}<button onclick="S.ielts={};save();R.ielts()">Reset</button></div><div class="c" id="ip"></div>`;ieDraw()};
+function ieDraw(){const k=isk,I=S.ielts,b=$('#ip');
+ if(k=='r'||k=='l'){const Q=IQ[k];b.innerHTML=(k=='l'?'<button class="p" onclick="ieSay()">▶ Play audio</button> <span class="mu">Listen, then answer.</span>':'<p>'+Q.txt+'</p>')+Q.q.map((q,i)=>`<p><b>${i+1}. ${q[0]}</b><br><select id="q${k}${i}"><option value="">—</option>${q[1].map((o,j)=>`<option value=${j}>${o}</option>`).join('')}</select></p>`).join('')+'<button class="p" onclick="ieCheck()">Check</button><div class="ai" id="ir" style="display:none"></div>'}
+ else{const w=k=='w';b.innerHTML=`<p><b>${w?'Writing Task 2 (250+ words)':'Speaking Part 2'}</b><br>${w?IW:IS}</p><textarea id="it" rows=${w?10:6} style="width:100%" placeholder="${w?'Write your essay…':'Type what you would say (about 200 words)…'}"></textarea><div class="row">${w?'':'<button id="mic" onclick="ieMic()">🎤 Record</button>'}<button class="p" onclick="ieEval()">✨ Gemini examiner</button></div><div class="ai" id="ir" style="${I[k+'f']?'':'display:none'}">${esc(I[k+'f']||'')}</div>`}}
+function ieSay(){if(!window.speechSynthesis)return toast('⚠ No speech support');speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(IQ.l.txt);u.lang='en-GB';u.rate=.9;speechSynthesis.speak(u)}
+let micRec=null;
+function ieMic(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return toast('⚠ Браузер микрофонды қолдамайды. Chrome немесе Edge қолданыңыз');
+ if(micRec){micRec.stop();return}
+ const ta=$('#it');micRec=new SR();micRec.lang='en-GB';micRec.continuous=true;micRec.interimResults=false;
+ micRec.onresult=e=>{let s='';for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal)s+=e.results[i][0].transcript.trim()+' ';ta.value=(ta.value.trim()+' '+s).trim()};
+ micRec.onerror=e=>toast(e.error=='not-allowed'?'⚠ Микрофонға рұқсат беріңіз':'⚠ Микрофон: '+e.error);
+ micRec.onend=()=>{micRec=null;const b=$('#mic');if(b){b.textContent='🎤 Record';b.classList.remove('p')}};
+ micRec.start();const b=$('#mic');b.textContent='⏹ Stop';b.classList.add('p')}
+function ieCheck(){const k=isk,Q=IQ[k];let c=0;for(let i=0;i<Q.q.length;i++){const v=$('#q'+k+i).value;if(v==='')return toast('⚠ Answer all questions');if(+v==Q.q[i][2])c++}
+ const raw=Math.round(c/Q.q.length*40),b=bnd(k=='r'?RT:LT,raw);S.ielts[k]=b;note('IELTS '+k+' '+b);save('Saved ✔');R.ielts();const e=$('#ir');e.style.display='block';e.textContent=`${c}/${Q.q.length} → ≈${raw}/40 → Band ${b.toFixed(1)}`}
+async function ieEval(){const k=isk,t=$('#it').value.trim(),n=t.split(/\s+/).filter(Boolean).length,w=k=='w';if(n<(w?30:20))return toast('⚠ Too short');const box=$('#ir');box.style.display='block';box.textContent='…';
+ const cr=w?'Task Response, Coherence and Cohesion, Lexical Resource, Grammatical Range and Accuracy':'Fluency and Coherence, Lexical Resource, Grammatical Range and Accuracy, Pronunciation (estimate from text only, be conservative)';
+ try{const x=await aiq(`You are a strict IELTS examiner. Score this ${w?'Writing Task 2 ('+n+' words, minimum 250)':'Speaking Part 2 answer (typed)'} with the official band descriptors for: ${cr}.\nPrompt: ${w?IW:IS}\nAnswer:\n${t}\n\nReturn ONLY JSON: {"a":n,"b":n,"c":n,"d":n,"fb":"3-4 short tips in ${LN()}"} where a-d are bands 0-9 in 0.5 steps, in the order of the criteria.`);
+ const j=JSON.parse(x.match(/\{[\s\S]*\}/)[0]),s=[j.a,j.b,j.c,j.d].map(Number);if(s.some(isNaN))throw Error('Bad reply');const b=r2(s.reduce((a,c)=>a+c,0)/4);S.ielts[k]=b;S.ielts[k+'f']=`Band ${b.toFixed(1)} (${s.join(' / ')})\n\n${j.fb}`;save('Saved ✔');R.ielts()}catch(e){box.textContent='⚠ '+(e.message||'Error')}}
+// ---------- UTO
+R.uto = () => {
+    $('#main').innerHTML = `
+    <h2>🏛️ ${tx('UTO — Ұлттық тестілеу орталығы')}</h2>
+    <p class="mu" style="margin-bottom: 20px;">${tx('ҰБТ, IELTS және басқа да халықаралық емтихандарға тіркелуге арналған ресми портал. Төмендегі қадамдарды орындап, сайтқа өтіңіз.')}</p>
+    
+    <div class="g">
+        <div class="c uto-step">
+            <div style="font-size: 30px; margin-bottom: 10px;">1️⃣</div>
+            <h3>${tx('Тіркелу (Регистрация)')}</h3>
+            <p class="mu">${tx('Сайтқа кіріп, жеке кабинет ашыңыз. Бұл үшін ЖСН (ИИН) және телефон нөмірі қажет болады.')}</p>
+        </div>
+        
+        <div class="c uto-step">
+            <div style="font-size: 30px; margin-bottom: 10px;">2️⃣</div>
+            <h3>${tx('Өтініш беру')}</h3>
+            <p class="mu">${tx('Қалаңызды, мектебіңізді және тапсыратын пәндеріңізді (профильдік пәндер) таңдаңыз.')}</p>
+        </div>
+        
+        <div class="c uto-step">
+            <div style="font-size: 30px; margin-bottom: 10px;">3️⃣</div>
+            <h3>${tx('Төлем жасау')}</h3>
+            <p class="mu">${tx('ҰБТ-ға қатысу үшін тіркелу ақысын төлеңіз. Төлемнен кейін өтінішіңіз бекітіледі.')}</p>
+        </div>
+        
+        <div class="c uto-step">
+            <div style="font-size: 30px; margin-bottom: 10px;">4️⃣</div>
+            <h3>${tx('Рұқсат қағазы')}</h3>
+            <p class="mu">${tx('Емтихан күні мен орнын біліп, рұқсат қағазын (допуск) жеке кабинеттен жүктеп алыңыз.')}</p>
+        </div>
+        
+        <div class="c uto-step">
+            <div style="font-size: 30px; margin-bottom: 10px;">5️⃣</div>
+            <h3>${tx('Емтихан тапсыру')}</h3>
+            <p class="mu">${tx('Белгіленген күні, өзіңізбен бірге жеке куәлікті (ID) алып, тестілеу пунктіне барыңыз.')}</p>
+        </div>
+    </div>
+    
+    <div class="c" style="margin-top: 30px; text-align: center; background: linear-gradient(135deg, var(--bg), var(--card)); border-color: var(--ac);">
+        <h3 style="margin-top: 0;">${tx('Дайынсыз ба?')}</h3>
+        <p class="mu">${tx('Ресми сайтқа өтіп, тіркелуді бастаңыз немесе өз нәтижелеріңізді тексеріңіз.')}</p>
+        <a href="https://testcenter.kz/?lang=ru" target="_blank" class="uto-btn">${tx('UTO сайтына өту ➔')}</a>
+    </div>
+    `;
+};
+// ---------- CAR
+const L=a=>a[S.lang=='ru'?1:S.lang=='en'?2:0];
+const UBT_SUBJ=[['Математикалық сауаттылық','Математическая грамотность','Math literacy'],['Оқу сауаттылығы','Функциональная грамотность (чтение)','Reading literacy'],['Қазақстан тарихы','История Казахстана','History of Kazakhstan'],['Математика','Математика','Mathematics'],['Физика','Физика','Physics'],['Химия','Химия','Chemistry'],['Биология','Биология','Biology'],['Информатика','Информатика','Computer science'],['География','География','Geography'],['Дүниежүзі тарихы','Всемирная история','World history'],['Ағылшын тілі','Английский язык','English'],['Орыс тілі мен әдебиеті','Русский язык и литература','Russian language & literature'],['Қазақ тілі мен әдебиеті','Казахский язык и литература','Kazakh language & literature'],['Құқық негіздері','Основы права','Fundamentals of law']];
+function ubtSel(v,i){const known=UBT_SUBJ.some(u=>u[0]==v);const opts=UBT_SUBJ.slice(3).map(u=>`<option value="${u[0]}" ${u[0]==v?'selected':''}>${L(u)}</option>`).join('');return `<select onchange="S.ubt.subs[${i}].n=this.value;R.ubt()">${known?'':`<option selected>${esc(v)}</option>`}${opts}</select>`}
+const TG={tech:['Технология','Технология','Technology'],sci:['Ғылым','Наука','Science'],art:['Өнер','Искусство','Arts'],ppl:['Адамдармен жұмыс','Работа с людьми','Working with people'],biz:['Бизнес','Бизнес','Business'],nat:['Табиғат','Природа','Nature'],lang:['Тіл және жазу','Язык и письмо','Language & writing']};
+const SUBJ=[['Информатика','Информатика','Информатика','Computer science'],['Физика','Физика','Физика','Physics'],['Биология','Биология','Биология','Biology'],['Химия','Химия','Химия','Chemistry'],['Математика','Математика','Математика','Mathematics'],['Математикалық сауаттылық','Математикалық сауаттылық','Математическая грамотность','Math literacy'],['Оқу сауаттылығы','Оқу сауаттылығы','Функциональная грамотность (чтение)','Reading literacy'],['География','География','География','Geography'],['Тарих','Тарих','История','History'],['Дүниежүзі тарихы','Дүниежүзі тарихы','Всемирная история','World history'],['Әдебиет','Әдебиет','Литература','Literature'],['Ағылшын тілі','Ағылшын тілі','Английский язык','English'],['Сурет','Сурет','Рисование','Drawing']];
+const FMT=[['Кеңсе','Офис','Office'],['Ремот','Удалённо','Remote'],['Далада','На улице','Outdoors']];
+const PR=[
+ [['Бағдарламашы','Программист','Programmer'],['tech','sci'],['Информатика','Математика'],['IT, Қолданбалы математика','IT, Прикладная математика','IT, Applied math'],['Жоғары сұраныс, ремот жұмыс','Высокий спрос, удалённая работа','High demand, remote work']],
+ [['Дәрігер','Врач','Doctor'],['sci','ppl'],['Биология','Химия'],['Жалпы медицина','Общая медицина','General medicine'],['Тұрақты сұраныс, мамандану','Стабильный спрос, специализация','Stable demand, specialisation']],
+ [['Мұғалім','Учитель','Teacher'],['ppl','lang'],['Тарих','Әдебиет'],['Педагогика','Педагогика','Pedagogy'],['Мектеп, онлайн білім','Школа, онлайн-образование','School, online education']],
+ [['Дизайнер','Дизайнер','Designer'],['art','tech'],['Сурет','Информатика'],['Дизайн, Архитектура','Дизайн, Архитектура','Design, Architecture'],['Фриланс, студия','Фриланс, студия','Freelance, studio']],
+ [['Кәсіпкер/Менеджер','Предприниматель/Менеджер','Entrepreneur/Manager'],['biz','ppl'],['Математика','География'],['Менеджмент, Экономика','Менеджмент, Экономика','Management, Economics'],['Өз ісін ашу','Открыть своё дело','Start your own business']],
+ [['Эколог/Агроном','Эколог/Агроном','Ecologist/Agronomist'],['nat','sci'],['Биология','География'],['Экология, Агрономия','Экология, Агрономия','Ecology, Agronomy'],['Жасыл экономика','Зелёная экономика','Green economy']],
+ [['Журналист/Аудармашы','Журналист/Переводчик','Journalist/Translator'],['lang','art'],['Әдебиет','Ағылшын тілі'],['Журналистика, Филология','Журналистика, Филология','Journalism, Philology'],['Медиа, халықаралық жұмыс','Медиа, международная работа','Media, international work']]
+];
+const UNI=[
+ {n:'Astana IT University (AITU)',city:['Астана','Астана','Astana'],s:['Информатика','Математика'],f:['IT: программирование, кибербезопасность','IT: программирование, кибербезопасность','IT: programming, cybersecurity']},
+ {n:'КБТУ (Казахстанско-Британский технический университет)',city:['Алматы','Алматы','Almaty'],s:['Информатика','Физика','Математика'],f:['Инженерия и IT','Инженерия и IT','Engineering and IT']},
+ {n:'Satbayev University (КазНТУ)',city:['Алматы','Алматы','Almaty'],s:['Физика','Математика','Химия'],f:['Инженерия, геология, горное дело','Инженерия, геология, горное дело','Engineering, geology, mining']},
+ {n:'КазНУ им. аль-Фараби',city:['Алматы','Алматы','Almaty'],s:['Математика','Физика','Химия','Биология','География'],f:['Естественные науки, математика','Естественные науки, математика','Natural sciences, mathematics']},
+ {n:'ЕНУ им. Л. Н. Гумилёва',city:['Астана','Астана','Astana'],s:['Математика','Физика','Информатика'],f:['Инженерия, IT, право','Инженерия, IT, право','Engineering, IT, law']},
+ {n:'Университет Сулеймана Демиреля',city:['Каскелен','Каскелен','Kaskelen'],s:['Математика','Физика','Информатика'],f:['Инженерия, IT','Инженерия, IT','Engineering, IT']},
+ {n:'КазНМУ им. С. Д. Асфендиярова',city:['Алматы','Алматы','Almaty'],s:['Биология','Химия'],f:['Медицина','Медицина','Medicine']},
+ {n:'Astana Medical University',city:['Астана','Астана','Astana'],s:['Биология','Химия'],f:['Медицина','Медицина','Medicine']},
+ {n:'Южно-Казахстанская медицинская академия',city:['Шымкент','Шымкент','Shymkent'],s:['Биология','Химия'],f:['Медицина','Медицина','Medicine']},
+ {n:'КазНПУ им. Абая',city:['Алматы','Алматы','Almaty'],s:['Ағылшын тілі','Дүниежүзі тарихы'],f:['Педагогика, филология','Педагогика, филология','Pedagogy, philology']},
+ {n:'Кокшетауский университет им. Ш. Уалиханова',city:['Көкшетау','Кокшетау','Kokshetau'],s:['Математика','География','Ағылшын тілі'],f:['Педагогика','Педагогика','Pedagogy']},
+ {n:'Карагандинский университет им. Букетова',city:['Қарағанды','Караганда','Karaganda'],s:['Математика','Физика','Биология'],f:['Педагогика, естественные науки','Педагогика, естественные науки','Pedagogy, natural sciences']},
+ {n:'Университет им. Шакарима',city:['Семей','Семей','Semey'],s:['Ағылшын тілі','Қазақ тілі мен әдебиеті'],f:['Филология, педагогика','Филология, педагогика','Philology, pedagogy']},
+ {n:'Торайгыров университет',city:['Павлодар','Павлодар','Pavlodar'],s:['Математика','Физика','Информатика'],f:['Инженерия, педагогика','Инженерия, педагогика','Engineering, pedagogy']},
+ {n:'Университет им. М. Козыбаева (СКУ)',city:['Петропавл','Петропавловск','Petropavlovsk'],s:['Математика','Физика'],f:['Инженерия, педагогика','Инженерия, педагогика','Engineering, pedagogy']},
+ {n:'Южно-Казахстанский университет им. М. Ауэзова',city:['Шымкент','Шымкент','Shymkent'],s:['Математика','Физика','Химия'],f:['Инженерия, естественные науки','Инженерия, естественные науки','Engineering, natural sciences']},
+ {n:'Атырауский университет нефти и газа',city:['Атырау','Атырау','Atyrau'],s:['Физика','Математика','Химия'],f:['Нефть и газ, инженерия','Нефть и газ, инженерия','Oil and gas, engineering']},
+ {n:'ЗКАТУ им. Жангир хана',city:['Орал','Уральск','Uralsk'],s:['Биология','Химия','География'],f:['Агрономия, ветеринария','Агрономия, ветеринария','Agronomy, veterinary']},
+ {n:'Казахский агротехнический университет им. С. Сейфуллина',city:['Астана','Астана','Astana'],s:['Биология','Химия','География'],f:['Агрономия, ветеринария','Агрономия, ветеринария','Agronomy, veterinary']},
+ {n:'Казахский национальный аграрный исследовательский университет',city:['Алматы','Алматы','Almaty'],s:['Биология','Химия','География'],f:['Агрономия','Агрономия','Agronomy']},
+ {n:'KIMEP University',city:['Алматы','Алматы','Almaty'],s:['Математика','География','Ағылшын тілі'],f:['Экономика, менеджмент, право','Экономика, менеджмент, право','Economics, management, law']},
+ {n:'Narxoz University',city:['Алматы','Алматы','Almaty'],s:['Математика','География','Ағылшын тілі'],f:['Экономика, финансы','Экономика, финансы','Economics, finance']},
+ {n:'Almaty Management University (AlmaU)',city:['Алматы','Алматы','Almaty'],s:['Математика','Ағылшын тілі'],f:['Менеджмент, бизнес','Менеджмент, бизнес','Management, business']},
+ {n:'КазЭУ (Казахский университет экономики, финансов и международной торговли)',city:['Астана','Астана','Astana'],s:['Математика','География'],f:['Экономика, финансы','Экономика, финансы','Economics, finance']},
+ {n:'Казахский университет международных отношений и мировых языков (Абылай хан)',city:['Алматы','Алматы','Almaty'],s:['Дүниежүзі тарихы','Ағылшын тілі','Құқық негіздері'],f:['Международные отношения, право','Международные отношения, право','International relations, law']}
+];
+function uniRank(){const sj=S.car.subs||[];return UNI.map(u=>({...u,hits:u.s.filter(x=>sj.includes(x))})).sort((a,b)=>b.hits.length/b.s.length-a.hits.length/a.s.length||b.hits.length-a.hits.length)}
+function match(p){const c=S.car,sj=c.subs||[],t=p[1].filter(x=>c.tags.includes(x)).length/p[1].length,f=p[2].filter(x=>sj.includes(x)).length/p[2].length,txt=c.subj&&p[2].some(x=>c.subj.toLowerCase().includes(x.toLowerCase())),s=txt?1:f;return Math.round((t*.7+s*.3)*100)}
+const subjName=x=>{const s=SUBJ.find(q=>q[0]==x);return s?L(s.slice(1)):x};
+R.car=()=>{const c=S.car;c.subs=c.subs||[];const sj=c.subs,res=PR.map(p=>({p,m:match(p)})).sort((a,b)=>b.m-a.m),unis=uniRank();
+ $('#main').innerHTML=`<h2>🧭 ${L(['Кәсіби бағдар көмекшісі','Помощник по профориентации','Career guide'])}</h2>
+ <div class="c"><h3>${L(['Қызығушылықтар','Интересы','Interests'])}</h3><div class="row">${Object.entries(TG).map(([k,v])=>`<label><input type=checkbox ${c.tags.includes(k)?'checked':''} onchange="carT('${k}',this.checked)"> ${L(v)}</label>`).join(' ')}</div>
+ <h3 style="margin-top:12px">${L(['Міндетті пәндер (ҰБТ)','Обязательные предметы (ҰБТ)','Compulsory subjects (UNT)'])}</h3><div class="row">${UBT_SUBJ.slice(0,3).map(u=>`<span style="border:1px solid var(--ac);border-radius:10px;padding:4px 10px">✔ ${L(u)}</span>`).join('')}</div>
+ <h3 style="margin-top:12px">${L(['Бейіндік пәндер (таңдаңыз)','Профильные предметы (выберите)','Profile subjects (choose)'])}</h3><div class="row">${SUBJ.map(s=>`<label><input type=checkbox ${sj.includes(s[0])?'checked':''} onchange="carS('${s[0]}',this.checked)"> ${L(s.slice(1))}</label>`).join(' ')}</div>
+ <div class="row"><input placeholder="${L(['Басқа пән (үтірмен)','Другой предмет (через запятую)','Other subject (comma-separated)'])}" value="${esc(c.subj)}" onchange="S.car.subj=this.value;save();R.car()" style="flex:1"><select onchange="S.car.fmt=this.value;save()">${FMT.map(f=>`<option value="${f[0]}" ${c.fmt==f[0]?'selected':''}>${L(f)}</option>`).join('')}</select></div>
+ <span class="mu">${L(['Сәйкестік = 70% қызығушылық тегтері + 30% пәндер.','Совпадение = 70% интересов + 30% предметов.','Match = 70% interests + 30% subjects.'])}</span></div>
+ <div class="c" style="margin-top:14px"><h3>${L(['Қай жерге түсуге болады (мысал)','Куда можно поступить (примеры)','Where to apply (examples)'])}</h3>${unis.length?`<div class="g">${unis.map(u=>`<div class="c"><h3>${esc(u.n)}</h3><div class="tr"><div class="bar" style="width:${Math.round(u.hits.length/u.s.length*100)}%"></div></div><b>${L(['Сәйкес пәндер','Совпавшие предметы','Matching subjects'])}: ${u.hits.length?u.hits.map(subjName).join(', '):'—'}</b><p class="mu">${L(u.city)} · ${L(u.f)}</p></div>`).join('')}</div>`:`<span class="mu">${L(['Бейіндік пәндерді белгілеңіз — сәйкес оқу орындары шығады.','Отметьте профильные предметы — появятся подходящие вузы.','Tick profile subjects — matching universities will appear.'])}</span>`}
+ <p class="mu" style="margin-top:8px">${L(['Тізім мысал ретінде берілген. Проходной балл мен гранттарды вуздың ресми сайтынан тексеріңіз.','Список приведён как пример. Проходные баллы и гранты проверяйте на официальном сайте вуза.','This list is only an example. Check passing scores and grants on the university website.'])}</p></div>
+ <div class="g" style="margin-top:14px">${res.map(({p,m})=>`<div class="c"><h3>${L(p[0])}</h3><div class="tr"><div class="bar" style="width:${m}%"></div></div><b>${m}% ${L(['сәйкестік','совпадение','match'])}</b><p class="mu">${L(['Дағдылар','Навыки','Skills'])}: ${p[1].map(x=>L(TG[x])).join(', ')}<br>${L(['Пәндер','Предметы','Subjects'])}: ${p[2].map(subjName).join(', ')}<br>${L(['Бағыттар','Направления','Directions'])}: ${L(p[3])}<br>${L(['Болашағы','Перспективы','Outlook'])}: ${L(p[4])}</p></div>`).join('')}</div>
+ <div class="c" style="margin-top:14px">${AIB('ca',`Менің қызығушылықтарым: ${c.tags.map(x=>TG[x][0]).join(', ')}. Таңдаған бейіндік пәндерім: ${sj.join(', ')}${c.subj?', '+c.subj:''}. Үздік мамандық сәйкестігі: ${res.slice(0,4).map(r=>r.p[0][0]+' '+r.m+'%').join(', ')}. Ұсынылған оқу орындары: ${unis.slice(0,3).map(u=>u.n).join(', ')||'жоқ'}. Қазақ тілінде неліктен осы мамандықтар мен оқу орындары сәйкес екенін түсіндір, ҰБТ-ға нақты кеңес бер және қай пәнді күшейту керектігін айт.`)}</div>`};
+function carT(k,on){S.car.tags=S.car.tags.filter(x=>x!=k);if(on)S.car.tags.push(k);note('Бағдар профилі жаңартылды');save('Сақталды ✔');R.car()}
+function carS(k,on){S.car.subs=(S.car.subs||[]).filter(x=>x!=k);if(on){if(S.car.subs.length>=2){R.car();return toast('⚠ ҰБТ-да 2 бейіндік пән таңдалады')}S.car.subs.push(k)}save('Сақталды ✔');R.car()}
+// ---------- CHAT
+let busy=0;const hist=S.chat;
+function draw(){$('#msgs').innerHTML=hist.length?hist.map(m=>`<div class="m ${m.role=='user'?'u':'b'}">${esc(m.text)}</div>`).join(''):'<div class="m b">Сәлем! Қазақша, орысша немесе ағылшынша сұраңыз.</div>';$('#msgs').scrollTop=1e9}
+
+$('#fab').onclick=()=>{$('#chat').classList.toggle('o');draw()};
+$('#clr').onclick=()=>{hist.length=0;save('Тазаланды');draw()};
+
+async function send() {
+    const input = $('#ci');
+    const prompt = input.value.trim();
+    if (!prompt || busy) return;
+    
+    busy = 1;
+    input.value = '';
+    
+    const msgs = $('#msgs');
+    const prevHist = hist.slice();
+    
+    hist.push({ role: 'user', text: prompt });
+    draw();
+    
+    msgs.insertAdjacentHTML('beforeend', '<div class="m b" id="ld"><div class="sk" style="width:90px"></div></div>');
+    msgs.scrollTop = 1e9;
+
+    let context = "";
+    if (cur === 'ubt') {
+        const u = S.ubt;
+        context += `[Контекст: Пользователь на вкладке ЕНТ. Баллы: ${u.subs.map(s => `${s.n} ${s.s}/${s.m}`).join(', ')}. Имя: ${u.name || 'не указано'}]. `;
+    } 
+    else if (cur === 'fin') {
+        const f = S.fin;
+        const inc = f.ops.filter(o => o.t == 'in').reduce((a, o) => a + o.a, 0);
+        const ex = f.ops.filter(o => o.t == 'out').reduce((a, o) => a + o.a, 0);
+        context += `[Контекст: Пользователь на вкладке Финансы. Доход: ${inc}₸, Расход: ${ex}₸, Баланс: ${f.bal + inc - ex}₸. Цель: ${f.goal.n} (${f.goal.t}₸)]. `;
+    }
+    else if (cur === 'time') {
+        context += `[Контекст: Пользователь на вкладке Время. Встает в ${S.time.wake}, ложится в ${S.time.sleep}. Задач: ${S.time.tasks.length}]. `;
+    }
+    else if (cur === 'en') {
+        context += `[Контекст: Пользователь на вкладке Английский. Уровень: ${S.en.lvl}, точность: ${S.en.tot ? Math.round(S.en.ok/S.en.tot*100) : 0}%]. `;
+    }
+    else if (cur === 'uto') {
+        context += `[Контекст: Пользователь на вкладке UTO (регистрация на ЕНТ)]. `;
+    } else {
+        context += `[Контекст: Пользователь на главной странице]. `;
+    }
+
+    const finalPrompt = context + "\n\nВопрос пользователя: " + prompt;
+
+    try {
+        const r = await fetch(API_BASE + '/api/ai', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ 
+                prompt: finalPrompt, 
+                history: prevHist.slice(-6)
+            })
+        });
+        
+        const d = await r.json();
+        if (!r.ok) throw Error(d.error);
+        
+        hist.push({ role: 'model', text: d.text });
+    } catch(e) {
+        hist.push({ role: 'model', text: '⚠ ' + (e.message || 'Желі қатесі') });
+    }
+    
+    busy = 0;
+    save();
+    draw();
+}
+
+$('#cs').onclick=send;$('#ci').onkeydown=e=>{if(e.key=='Enter')send()};
+migUBT();go('dash');$('#lg').value=S.lang;$('#lg').onchange=e=>{S.lang=e.target.value;save();go(cur)};fix();obs();
+</script></body></html>
